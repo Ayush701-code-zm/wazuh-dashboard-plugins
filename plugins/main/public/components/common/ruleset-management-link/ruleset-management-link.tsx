@@ -2,7 +2,7 @@ import React from 'react';
 import { EuiLink } from '@elastic/eui';
 import { i18n } from '@osd/i18n';
 import useObservable from 'react-use/lib/useObservable';
-import { getCore } from '../../../../../kibana-services';
+import { getCore } from '../../../kibana-services';
 
 /**
  * App id of Ruleset management > Overview (integrations), owned by the Ruleset management
@@ -13,7 +13,7 @@ const RULESET_MANAGEMENT_APP_ID = 'sa-integrations';
 
 const NO_APPLICATIONS: ReadonlyMap<string, unknown> = new Map();
 
-interface RulesetManagementApplication {
+export interface RulesetManagementApplication {
   getUrlForApp: (appId: string) => string;
   navigateToApp: (appId: string) => unknown;
 }
@@ -34,21 +34,32 @@ export const useRulesetManagementApplication = ():
   return applications.has(RULESET_MANAGEMENT_APP_ID) ? application : undefined;
 };
 
-/** Link to Ruleset management > Overview, to check the integrations that generate findings. */
+interface RulesetManagementLinkProps {
+  application: RulesetManagementApplication;
+  /** Opens the page in a new tab, for pages with unsaved changes. */
+  newTab?: boolean;
+  'data-test-subj'?: string;
+}
+
+/** Link to Ruleset management > Overview. */
 export const RulesetManagementLink = ({
   application,
-}: {
-  application: RulesetManagementApplication;
-}) => (
+  newTab = false,
+  'data-test-subj': dataTestSubj,
+}: RulesetManagementLinkProps) => (
   <EuiLink
     href={application.getUrlForApp(RULESET_MANAGEMENT_APP_ID)}
-    onClick={(event: React.MouseEvent) => {
-      event.preventDefault();
-      application.navigateToApp(RULESET_MANAGEMENT_APP_ID);
-    }}
-    data-test-subj='wzDockerEmptyStateRulesetManagement'
+    data-test-subj={dataTestSubj}
+    {...(newTab
+      ? { target: '_blank', rel: 'noopener noreferrer', external: true }
+      : {
+          onClick: (event: React.MouseEvent) => {
+            event.preventDefault();
+            application.navigateToApp(RULESET_MANAGEMENT_APP_ID);
+          },
+        })}
   >
-    {i18n.translate('wazuh.docker.emptyState.rulesetManagementLink', {
+    {i18n.translate('wazuh.common.rulesetManagementLink', {
       defaultMessage: 'Ruleset management > Overview',
     })}
   </EuiLink>

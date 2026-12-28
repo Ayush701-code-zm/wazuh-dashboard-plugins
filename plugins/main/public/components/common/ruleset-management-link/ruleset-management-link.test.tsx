@@ -3,13 +3,13 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { I18nProvider } from '@osd/i18n/react';
 import { BehaviorSubject } from 'rxjs';
-import { getCore } from '../../../../../kibana-services';
+import { getCore } from '../../../kibana-services';
 import {
   RulesetManagementLink,
   useRulesetManagementApplication,
 } from './ruleset-management-link';
 
-jest.mock('../../../../../kibana-services', () => ({ getCore: jest.fn() }));
+jest.mock('../../../kibana-services', () => ({ getCore: jest.fn() }));
 
 const navigateToApp = jest.fn();
 
@@ -22,18 +22,18 @@ const mockRegisteredApps = (ids: string[]) =>
     },
   });
 
-const Link = () => {
+const Link = ({ newTab }: { newTab?: boolean }) => {
   const application = useRulesetManagementApplication();
 
   return application ? (
-    <RulesetManagementLink application={application} />
+    <RulesetManagementLink application={application} newTab={newTab} />
   ) : null;
 };
 
-const renderLink = () =>
+const renderLink = (newTab?: boolean) =>
   render(
     <I18nProvider>
-      <Link />
+      <Link newTab={newTab} />
     </I18nProvider>,
   );
 
@@ -51,6 +51,20 @@ describe('RulesetManagementLink', () => {
 
     fireEvent.click(link);
     expect(navigateToApp).toHaveBeenCalledWith('sa-integrations');
+  });
+
+  it('opens in a new tab without leaving the page', () => {
+    mockRegisteredApps(['sa-integrations']);
+    renderLink(true);
+
+    const link = screen.getByRole('link', {
+      name: /Ruleset management > Overview/,
+    });
+    expect(link).toHaveAttribute('href', '/app/sa-integrations');
+    expect(link).toHaveAttribute('target', '_blank');
+
+    fireEvent.click(link);
+    expect(navigateToApp).not.toHaveBeenCalled();
   });
 
   it('renders nothing when the app is not registered', () => {

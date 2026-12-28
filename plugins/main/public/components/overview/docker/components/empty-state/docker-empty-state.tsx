@@ -17,7 +17,7 @@ import { DockerListener, useDockerListener } from './use-docker-listener';
 import {
   RulesetManagementLink,
   useRulesetManagementApplication,
-} from './ruleset-management-link';
+} from '../../../../common/ruleset-management-link';
 
 interface DockerEmptyStateProps {
   /** Whether any Docker finding has ever reached the indexer. */
@@ -152,6 +152,7 @@ export const DockerEmptyStateView = ({
               <RulesetManagementLink
                 key='ruleset-management'
                 application={rulesetManagement}
+                data-test-subj='wzDockerEmptyStateRulesetManagement'
               />,
             ]
           : []
