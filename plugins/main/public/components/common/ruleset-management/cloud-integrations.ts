@@ -11,7 +11,7 @@ export interface CloudIntegration {
 }
 
 /**
- * Integration that processes the events of each cloud module, by application id. They are disabled
+ * Integration that processes the events of each cloud security module, by application id. They are disabled
  * by default, and the events are discarded until they are enabled.
  */
 export const CLOUD_INTEGRATIONS = {
@@ -20,6 +20,7 @@ export const CLOUD_INTEGRATIONS = {
     service: 'AWS',
     titlePrefix: 'aws',
   },
+  docker: { integration: 'docker', service: 'Docker' },
   'google-cloud': { integration: 'gcp', service: 'Google Cloud' },
   github: { integration: 'github', service: 'GitHub' },
   office365: { integration: 'o365', service: 'Office 365' },
